@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import TaskForm from './components/TaskForm.jsx'
+import TaskList from './components/TaskList.jsx'
 
 function App() {
   const [tareas, setTareas] = useState([])
@@ -20,8 +21,11 @@ function App() {
           <TaskForm onAdd={agregarTarea} />
         </div>
         <div className="col-lg-8">
-          <div className="alert alert-info">
-            Tienes <strong>{tareas.length}</strong> tareas.
+          <div className="card shadow-sm">
+            <div className="card-header bg-white">
+              <h2 className="h5 mb-0">Mis tareas</h2>
+            </div>
+            <TaskList tareas={tareas} />
           </div>
         </div>
       </div>
