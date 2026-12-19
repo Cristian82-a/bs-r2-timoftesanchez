@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
 import ConfirmModal from './components/ConfirmModal.jsx'
 import Filters from './components/Filters.jsx'
+
+const CLAVE_STORAGE = 'gestor-tareas'
 
 const MENSAJES_VACIO = {
   todas: 'No hay tareas. ¡Añade la primera!',
@@ -10,10 +12,23 @@ const MENSAJES_VACIO = {
   completadas: 'Todavía no has completado ninguna tarea.',
 }
 
+function cargarTareas() {
+  try {
+    const guardadas = localStorage.getItem(CLAVE_STORAGE)
+    return guardadas ? JSON.parse(guardadas) : []
+  } catch {
+    return []
+  }
+}
+
 function App() {
-  const [tareas, setTareas] = useState([])
+  const [tareas, setTareas] = useState(cargarTareas)
   const [tareaAEliminar, setTareaAEliminar] = useState(null)
   const [filtro, setFiltro] = useState('todas')
+
+  useEffect(() => {
+    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(tareas))
+  }, [tareas])
 
   const pendientes = tareas.filter((tarea) => !tarea.completada).length
   const completadas = tareas.length - pendientes
