@@ -3,6 +3,7 @@ import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
 import ConfirmModal from './components/ConfirmModal.jsx'
 import Filters from './components/Filters.jsx'
+import SortSelect from './components/SortSelect.jsx'
 
 const CLAVE_STORAGE = 'gestor-tareas'
 
@@ -11,6 +12,8 @@ const MENSAJES_VACIO = {
   pendientes: '¡Enhorabuena! No tienes tareas pendientes.',
   completadas: 'Todavía no has completado ninguna tarea.',
 }
+
+const PESO_PRIORIDAD = { alta: 0, media: 1, baja: 2 }
 
 function cargarTareas() {
   try {
@@ -21,10 +24,29 @@ function cargarTareas() {
   }
 }
 
+function ordenarTareas(lista, orden) {
+  const copia = [...lista]
+
+  if (orden === 'fecha') {
+    return copia.sort((a, b) => {
+      if (!a.fechaLimite) return 1
+      if (!b.fechaLimite) return -1
+      return a.fechaLimite.localeCompare(b.fechaLimite)
+    })
+  }
+
+  if (orden === 'prioridad') {
+    return copia.sort((a, b) => PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad])
+  }
+
+  return copia.reverse()
+}
+
 function App() {
   const [tareas, setTareas] = useState(cargarTareas)
   const [tareaAEliminar, setTareaAEliminar] = useState(null)
   const [filtro, setFiltro] = useState('todas')
+  const [orden, setOrden] = useState('creacion')
 
   useEffect(() => {
     localStorage.setItem(CLAVE_STORAGE, JSON.stringify(tareas))
@@ -38,6 +60,8 @@ function App() {
     if (filtro === 'completadas') return tarea.completada
     return true
   })
+
+  const tareasVisibles = ordenarTareas(tareasFiltradas, orden)
 
   function agregarTarea(nuevaTarea) {
     setTareas([...tareas, nuevaTarea])
@@ -80,14 +104,21 @@ function App() {
               </span>
             </div>
             <div className="card-body border-bottom">
-              <Filters
-                filtro={filtro}
-                onCambiar={setFiltro}
-                contadores={{ todas: tareas.length, pendientes, completadas }}
-              />
+              <div className="row g-2">
+                <div className="col-md-7">
+                  <Filters
+                    filtro={filtro}
+                    onCambiar={setFiltro}
+                    contadores={{ todas: tareas.length, pendientes, completadas }}
+                  />
+                </div>
+                <div className="col-md-5">
+                  <SortSelect orden={orden} onCambiar={setOrden} />
+                </div>
+              </div>
             </div>
             <TaskList
-              tareas={tareasFiltradas}
+              tareas={tareasVisibles}
               onToggle={cambiarCompletada}
               onDelete={setTareaAEliminar}
               mensajeVacio={MENSAJES_VACIO[filtro]}
