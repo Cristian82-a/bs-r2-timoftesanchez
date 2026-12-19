@@ -1,6 +1,6 @@
 import TaskItem from './TaskItem.jsx'
 
-function TaskList({ tareas }) {
+function TaskList({ tareas, onToggle, onDelete }) {
   if (tareas.length === 0) {
     return (
       <div className="text-center text-secondary py-5">
@@ -13,7 +13,7 @@ function TaskList({ tareas }) {
   return (
     <ul className="list-group list-group-flush">
       {tareas.map((tarea) => (
-        <TaskItem key={tarea.id} tarea={tarea} />
+        <TaskItem key={tarea.id} tarea={tarea} onToggle={onToggle} onDelete={onDelete} />
       ))}
     </ul>
   )
