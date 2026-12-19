@@ -2,10 +2,27 @@ import { useState } from 'react'
 import TaskForm from './components/TaskForm.jsx'
 import TaskList from './components/TaskList.jsx'
 import ConfirmModal from './components/ConfirmModal.jsx'
+import Filters from './components/Filters.jsx'
+
+const MENSAJES_VACIO = {
+  todas: 'No hay tareas. ¡Añade la primera!',
+  pendientes: '¡Enhorabuena! No tienes tareas pendientes.',
+  completadas: 'Todavía no has completado ninguna tarea.',
+}
 
 function App() {
   const [tareas, setTareas] = useState([])
   const [tareaAEliminar, setTareaAEliminar] = useState(null)
+  const [filtro, setFiltro] = useState('todas')
+
+  const pendientes = tareas.filter((tarea) => !tarea.completada).length
+  const completadas = tareas.length - pendientes
+
+  const tareasFiltradas = tareas.filter((tarea) => {
+    if (filtro === 'pendientes') return !tarea.completada
+    if (filtro === 'completadas') return tarea.completada
+    return true
+  })
 
   function agregarTarea(nuevaTarea) {
     setTareas([...tareas, nuevaTarea])
@@ -41,13 +58,24 @@ function App() {
         </div>
         <div className="col-lg-8">
           <div className="card shadow-sm">
-            <div className="card-header bg-white">
+            <div className="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
               <h2 className="h5 mb-0">Mis tareas</h2>
+              <span className="badge text-bg-primary fs-6">
+                {pendientes} {pendientes === 1 ? 'pendiente' : 'pendientes'}
+              </span>
+            </div>
+            <div className="card-body border-bottom">
+              <Filters
+                filtro={filtro}
+                onCambiar={setFiltro}
+                contadores={{ todas: tareas.length, pendientes, completadas }}
+              />
             </div>
             <TaskList
-              tareas={tareas}
+              tareas={tareasFiltradas}
               onToggle={cambiarCompletada}
               onDelete={setTareaAEliminar}
+              mensajeVacio={MENSAJES_VACIO[filtro]}
             />
           </div>
         </div>
