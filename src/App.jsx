@@ -75,6 +75,12 @@ function App() {
     )
   }
 
+  function editarTarea(id, cambios) {
+    setTareas(
+      tareas.map((tarea) => (tarea.id === id ? { ...tarea, ...cambios } : tarea))
+    )
+  }
+
   function confirmarEliminar() {
     setTareas(tareas.filter((tarea) => tarea.id !== tareaAEliminar.id))
     setTareaAEliminar(null)
@@ -121,6 +127,7 @@ function App() {
               tareas={tareasVisibles}
               onToggle={cambiarCompletada}
               onDelete={setTareaAEliminar}
+              onEdit={editarTarea}
               mensajeVacio={MENSAJES_VACIO[filtro]}
             />
           </div>
